@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Vakkiya Jathagam",
+    "slug": "vakkiya-jathagam",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": false,
+    "android": {
+      "package": "com.vakkiya.jathagam",
+      "versionCode": 1
+    }
+  }
+}
