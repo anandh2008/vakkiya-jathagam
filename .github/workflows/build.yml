@@ -14,6 +14,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Find project folder (package.json)
+        id: proj
+        run: |
+          f=$(find . -name package.json -not -path "*/node_modules/*" | head -1)
+          if [ -z "$f" ]; then
+            echo "ERROR: package.json repo-la illa. Repo root-la package.json create pannu."
+            ls -R | head -50
+            exit 1
+          fi
+          echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
+          echo "Project folder: $(dirname "$f")"
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -24,13 +36,15 @@ jobs:
           java-version: 17
 
       - name: Install dependencies
+        working-directory: ${{ steps.proj.outputs.dir }}
         run: npm install
 
       - name: Generate Android project
+        working-directory: ${{ steps.proj.outputs.dir }}
         run: npx expo prebuild --platform android --no-install
 
       - name: Build APK
-        working-directory: android
+        working-directory: ${{ steps.proj.outputs.dir }}/android
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
@@ -39,7 +53,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vakkiya-jathagam-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: ${{ steps.proj.outputs.dir }}/android/app/build/outputs/apk/release/app-release.apk
 
       - name: Publish to Releases
         uses: softprops/action-gh-release@v2
@@ -47,4 +61,4 @@ jobs:
           tag_name: latest
           name: Latest APK
           make_latest: true
-          files: android/app/build/outputs/apk/release/app-release.apk
+          files: ${{ steps.proj.outputs.dir }}/android/app/build/outputs/apk/release/app-release.apk
