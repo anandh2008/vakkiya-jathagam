@@ -52,13 +52,13 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vakkiya-jathagam-apk
+          name: valluvan-horoscope-apk
           path: ${{ steps.proj.outputs.dir }}/android/app/build/outputs/apk/release/app-release.apk
 
       - name: Publish to Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Latest APK
+          name: Valluvan Horoscope APK
           make_latest: true
           files: ${{ steps.proj.outputs.dir }}/android/app/build/outputs/apk/release/app-release.apk
